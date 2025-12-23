@@ -1,0 +1,27 @@
+{
+  "name": "sequence-game",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Interactive Sequence board game for two players (hot-seat mode)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:run": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "type-check": "tsc --noEmit --watch"
+  },
+  "keywords": ["sequence", "board-game", "typescript", "game"],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/jsdom": "^21.1.7",
+    "@vitest/ui": "^3.2.4",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.1",
+    "vitest": "^3.2.4"
+  }
+}
