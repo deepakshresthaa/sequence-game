@@ -180,6 +180,10 @@ function handleBoardClick(row: number, col: number) {
   } else {
     // Place chip on board
     gameBoard = setChip(gameBoard, row, col, currentPlayer.color);
+
+    // Mark chip as new for animation
+    boardRenderer.markChipAsNew(row, col);
+
     completeMoveAndCheckWin(row, col, currentPlayer, selectedCardId);
   }
 }

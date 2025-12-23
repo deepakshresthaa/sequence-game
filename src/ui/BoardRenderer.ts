@@ -41,6 +41,7 @@ export interface Position {
 export class BoardRenderer {
   private container: HTMLElement;
   private clickHandler: ((row: number, col: number) => void) | null = null;
+  private lastPlacedChip: { row: number; col: number } | null = null;
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -133,6 +134,16 @@ export class BoardRenderer {
         if (position.chip) {
           const chipElement = document.createElement('div');
           chipElement.className = `chip chip-${position.chip}`;
+
+          // Add animation class only to newly placed chip
+          if (this.lastPlacedChip && this.lastPlacedChip.row === row && this.lastPlacedChip.col === col) {
+            chipElement.classList.add('chip-new');
+            // Clear the last placed chip marker after animation
+            setTimeout(() => {
+              this.lastPlacedChip = null;
+            }, 300);
+          }
+
           positionElement.appendChild(chipElement);
         }
 
@@ -172,6 +183,15 @@ export class BoardRenderer {
     highlightedPositions.forEach(element => {
       element.classList.remove('valid-position');
     });
+  }
+
+  /**
+   * Mark a chip as newly placed (for animation)
+   * @param row Row of the new chip
+   * @param col Column of the new chip
+   */
+  markChipAsNew(row: number, col: number): void {
+    this.lastPlacedChip = { row, col };
   }
 
   /**
