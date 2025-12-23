@@ -160,9 +160,9 @@ describe('Dead Card Detection', () => {
     expect(isDead).toBe(true);
   });
 
-  it('should return true for non-existent card', () => {
+  it('should return false for non-existent card (invalid, not dead)', () => {
     const isDead = isDeadCard(board, 'invalid-card');
-    expect(isDead).toBe(true);
+    expect(isDead).toBe(false); // Non-existent cards are invalid, not "dead"
   });
 
   it('should handle partially occupied card positions', () => {

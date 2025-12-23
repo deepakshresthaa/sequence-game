@@ -40,6 +40,14 @@ h1 {
   background-color: #2a2a2a;
   border-radius: 8px;
   display: inline-block;
+  margin-bottom: 0.5rem;
+}
+
+#turn-instruction {
+  font-size: 0.9rem;
+  color: #a0a0a0;
+  font-style: italic;
+  margin-top: 0.5rem;
 }
 
 /* Game Board */
@@ -128,6 +136,18 @@ h1 {
   border: 3px solid rgba(255, 255, 255, 0.3);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   pointer-events: none;
+  animation: chipFadeIn 0.3s ease-out;
+}
+
+@keyframes chipFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .chip-blue {
@@ -265,10 +285,23 @@ h1 {
 }
 
 .card-selected {
-  transform: translateY(-12px) scale(1.08);
+  transform: translateY(-12px) scale(1.08) rotate(-2deg);
   box-shadow: 0 12px 24px rgba(74, 158, 255, 0.6);
   outline: 3px solid #4a9eff;
   outline-offset: 2px;
+  animation: cardLift 0.2s ease-out;
+}
+
+@keyframes cardLift {
+  0% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) scale(1.05) rotate(-1deg);
+  }
+  100% {
+    transform: translateY(-12px) scale(1.08) rotate(-2deg);
+  }
 }
 
 .card-rank {

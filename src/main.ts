@@ -128,6 +128,9 @@ function handleCardSelection(cardId: string | null) {
     // Clear highlights
     boardRenderer.clearHighlights();
   }
+
+  // Update turn instruction
+  updateTurnIndicator();
 }
 
 /**
@@ -264,13 +267,20 @@ function renderCurrentPlayerHand() {
 }
 
 /**
- * Update turn indicator
+ * Update turn indicator and instruction
  */
 function updateTurnIndicator() {
   const turnIndicator = document.getElementById('turn-indicator');
   if (turnIndicator) {
     const currentPlayer = currentPlayers[currentTurn];
     turnIndicator.textContent = `${currentPlayer.name}'s Turn (${currentPlayer.color})`;
+  }
+
+  // Update turn instruction
+  const turnInstruction = document.getElementById('turn-instruction');
+  if (turnInstruction) {
+    const instruction = selectedCardId ? 'Place your chip on the board' : 'Select a card from your hand';
+    turnInstruction.textContent = instruction;
   }
 }
 
@@ -314,4 +324,12 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initializeGame);
 } else {
   initializeGame();
+}
+
+// Wire up New Game button
+const newGameBtn = document.getElementById('new-game');
+if (newGameBtn) {
+  newGameBtn.addEventListener('click', () => {
+    window.location.reload();
+  });
 }

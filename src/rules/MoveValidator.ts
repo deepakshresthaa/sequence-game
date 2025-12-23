@@ -182,11 +182,38 @@ export function getValidPositions(
 
 /**
  * Check if a card is dead (all positions occupied)
+ * A card is dead when both of its board positions are occupied
+ * Jacks are never dead (they have special abilities)
  * @param board Game board
  * @param cardId Card ID to check
  * @returns true if card cannot be played
  */
 export function isDeadCard(board: Board, cardId: string): boolean {
-  const validPositions = getValidPositions(board, cardId);
-  return validPositions.length === 0;
+  // Jacks are never dead - they have special abilities
+  if (isOneEyedJack(cardId) || isTwoEyedJack(cardId)) {
+    return false;
+  }
+
+  // Find all positions where this card appears on the board
+  const cardPositions: Array<{ row: number; col: number }> = [];
+  for (let row = 0; row < GRID_ROWS; row++) {
+    for (let col = 0; col < GRID_COLS; col++) {
+      const position = board.positions[row][col];
+      if (position.cardId === cardId && !position.isCorner) {
+        cardPositions.push({ row, col });
+      }
+    }
+  }
+
+  // If card doesn't exist on board, it's not dead (it's invalid)
+  if (cardPositions.length === 0) {
+    return false;
+  }
+
+  // Check if all positions are occupied
+  const allOccupied = cardPositions.every(pos => {
+    return board.positions[pos.row][pos.col].chip !== null;
+  });
+
+  return allOccupied;
 }
