@@ -10,6 +10,7 @@ import { isOneEyedJack } from './game/Card';
 import { detectSequences, getWinner } from './game/SequenceDetector';
 import type { Sequence } from './game/SequenceDetector';
 import { CARDS_PER_PLAYER_2P } from './utils/Constants';
+import type { ChipColor } from './utils/Constants';
 
 console.log('Sequence Game - Hot Seat Mode');
 
@@ -73,6 +74,10 @@ function initializeGame() {
   // Render player hands
   renderPlayerHands();
   updateTurnIndicator();
+
+  // Update dead card UI for both players
+  updateDeadCardUI(0);
+  updateDeadCardUI(1);
 }
 
 /**
@@ -143,17 +148,19 @@ function handleBoardClick(row: number, col: number) {
     return;
   }
 
+  // Capture the selected card ID for use in callbacks (TypeScript null check)
+  const cardId = selectedCardId;
   const currentPlayer = currentPlayers[currentTurn];
 
   // Check if move is valid
-  if (!canPlaceChip(gameBoard, selectedCardId, row, col, currentPlayer.color)) {
+  if (!canPlaceChip(gameBoard, cardId, row, col, currentPlayer.color)) {
     console.log('Invalid move');
     showInvalidFeedback(row, col);
     return;
   }
 
   // Check if One-Eyed Jack (chip removal)
-  const isRemovalCard = isOneEyedJack(selectedCardId);
+  const isRemovalCard = isOneEyedJack(cardId);
 
   if (isRemovalCard) {
     // Remove opponent chip with animation
@@ -170,13 +177,13 @@ function handleBoardClick(row: number, col: number) {
         gameBoard = removeChip(gameBoard, row, col);
 
         // Complete the move after removal
-        completeMoveAndCheckWin(row, col, currentPlayer, selectedCardId);
+        completeMoveAndCheckWin(row, col, currentPlayer, cardId);
       }, 300);
       return; // Important: prevent further execution
     } else {
       // No chip to remove, just complete the move
       gameBoard = removeChip(gameBoard, row, col);
-      completeMoveAndCheckWin(row, col, currentPlayer, selectedCardId);
+      completeMoveAndCheckWin(row, col, currentPlayer, cardId);
       return; // Important: prevent further execution
     }
   }
@@ -187,7 +194,7 @@ function handleBoardClick(row: number, col: number) {
   // Mark chip as new for animation
   boardRenderer.markChipAsNew(row, col);
 
-  completeMoveAndCheckWin(row, col, currentPlayer, selectedCardId);
+  completeMoveAndCheckWin(row, col, currentPlayer, cardId);
 }
 
 /**
@@ -232,6 +239,9 @@ function completeMoveAndCheckWin(row: number, col: number, player: Player, cardI
   currentTurn = currentTurn === 0 ? 1 : 0;
   updateTurnIndicator();
 
+  // Update dead card UI for the new current player
+  updateDeadCardUI(currentTurn);
+
   console.log(`Move completed at (${row}, ${col})`);
 }
 
@@ -255,20 +265,23 @@ function showInvalidFeedback(row: number, col: number) {
  * Re-render only the current player's hand
  */
 function renderCurrentPlayerHand() {
-  const currentPlayer = currentPlayers[currentTurn === 0 ? 1 : 0]; // Previous player (just moved)
-  const renderer = currentTurn === 0 ? player2Renderer : player1Renderer;
+  const currentPlayer = currentPlayers[currentTurn]; // Player who just moved
+  const renderer = currentTurn === 0 ? player1Renderer : player2Renderer;
 
   if (renderer) {
     renderer.render(currentPlayer.hand);
 
     // Re-attach selection handler
     renderer.onCardSelected((cardId) => {
-      if ((currentTurn === 0 && renderer === player2Renderer) ||
-          (currentTurn === 1 && renderer === player1Renderer)) {
-        return; // Not their turn
+      if ((currentTurn === 0 && renderer === player1Renderer) ||
+          (currentTurn === 1 && renderer === player2Renderer)) {
+        // This is their hand, allow selection
+        handleCardSelection(cardId);
       }
-      handleCardSelection(cardId);
     });
+
+    // Update dead card UI for the player who just moved
+    updateDeadCardUI(currentTurn);
   }
 }
 
@@ -323,6 +336,118 @@ function showWinnerModal(winner: ChipColor) {
   modal.appendChild(modalContent);
 
   document.body.appendChild(modal);
+}
+
+/**
+ * Update dead card UI for a player
+ * @param playerIndex Player index (0 or 1)
+ */
+function updateDeadCardUI(playerIndex: number) {
+  const player = currentPlayers[playerIndex];
+  const deadCardArea = document.getElementById(`player${playerIndex + 1}-dead-cards`);
+
+  if (!deadCardArea || !player) return;
+
+  // Find dead cards in player's hand
+  const deadCards = player.hand.filter(card => isDeadCard(gameBoard, card.id));
+
+  if (deadCards.length === 0) {
+    // No dead cards - hide the area
+    deadCardArea.classList.remove('visible');
+    deadCardArea.innerHTML = '';
+    return;
+  }
+
+  // Show dead card area
+  deadCardArea.classList.add('visible');
+  deadCardArea.innerHTML = '';
+
+  // Add message
+  const message = document.createElement('div');
+  message.className = 'dead-card-message';
+  message.textContent = `Dead Card${deadCards.length > 1 ? 's' : ''} (all positions occupied)`;
+  deadCardArea.appendChild(message);
+
+  // Add dead card list
+  const deadCardList = document.createElement('div');
+  deadCardList.className = 'dead-card-list';
+
+  deadCards.forEach(card => {
+    const deadCardItem = document.createElement('div');
+    deadCardItem.className = 'dead-card-item';
+
+    const cardName = document.createElement('span');
+    cardName.className = 'dead-card-name';
+    const suitSymbols: Record<string, string> = {
+      hearts: '♥',
+      diamonds: '♦',
+      clubs: '♣',
+      spades: '♠',
+    };
+    cardName.textContent = `${card.rank}${suitSymbols[card.suit]}`;
+
+    const discardButton = document.createElement('button');
+    discardButton.className = 'discard-button';
+    discardButton.textContent = 'Discard';
+    discardButton.setAttribute('aria-label', `Discard ${card.rank} of ${card.suit}`);
+
+    // Add discard handler
+    discardButton.addEventListener('click', () => {
+      handleDiscardDeadCard(playerIndex, card.id);
+    });
+
+    deadCardItem.appendChild(cardName);
+    deadCardItem.appendChild(discardButton);
+    deadCardList.appendChild(deadCardItem);
+  });
+
+  deadCardArea.appendChild(deadCardList);
+}
+
+/**
+ * Handle discarding a dead card
+ * @param playerIndex Player index (0 or 1)
+ * @param cardId Card ID to discard
+ */
+function handleDiscardDeadCard(playerIndex: number, cardId: string) {
+  // Only allow current player to discard
+  if (playerIndex !== currentTurn) {
+    console.log('Not your turn to discard');
+    return;
+  }
+
+  // Verify the card is actually dead
+  if (!isDeadCard(gameBoard, cardId)) {
+    console.log('Card is not dead');
+    return;
+  }
+
+  // Remove card from player's hand
+  currentPlayers[playerIndex] = removeCardFromHand(currentPlayers[playerIndex], cardId);
+
+  // Draw new card if deck has cards
+  if (remainingDeck.length > 0) {
+    const newCard = remainingDeck.shift();
+    currentPlayers[playerIndex] = addCardToHand(currentPlayers[playerIndex], newCard!);
+  }
+
+  // Clear selection if the discarded card was selected
+  if (selectedCardId === cardId) {
+    selectedCardId = null;
+    boardRenderer.clearHighlights();
+  }
+
+  // Re-render the current player's hand
+  const renderer = playerIndex === 0 ? player1Renderer : player2Renderer;
+  if (renderer) {
+    renderer.render(currentPlayers[playerIndex].hand);
+  }
+
+  // Update dead card UI
+  updateDeadCardUI(playerIndex);
+  updateTurnIndicator();
+
+  console.log(`Dead card ${cardId} discarded and new card drawn`);
 }
 
 // Initialize game when DOM is ready

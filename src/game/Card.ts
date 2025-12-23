@@ -102,21 +102,23 @@ export function dealCards(
 /**
  * Check if a card is a Two-Eyed Jack (wild card)
  * Two-Eyed Jacks: Hearts-J and Diamonds-J
- * @param card Card to check
+ * @param card Card object or card ID string
  * @returns true if card is a Two-Eyed Jack
  */
-export function isTwoEyedJack(card: Card): boolean {
-  return TWO_EYED_JACKS.includes(card.id as typeof TWO_EYED_JACKS[number]);
+export function isTwoEyedJack(card: Card | string): boolean {
+  const cardId = typeof card === 'string' ? card : card.id;
+  return TWO_EYED_JACKS.includes(cardId as typeof TWO_EYED_JACKS[number]);
 }
 
 /**
  * Check if a card is a One-Eyed Jack (removal card)
  * One-Eyed Jacks: Spades-J and Clubs-J
- * @param card Card to check
+ * @param card Card object or card ID string
  * @returns true if card is a One-Eyed Jack
  */
-export function isOneEyedJack(card: Card): boolean {
-  return ONE_EYED_JACKS.includes(card.id as typeof ONE_EYED_JACKS[number]);
+export function isOneEyedJack(card: Card | string): boolean {
+  const cardId = typeof card === 'string' ? card : card.id;
+  return ONE_EYED_JACKS.includes(cardId as typeof ONE_EYED_JACKS[number]);
 }
 
 /**

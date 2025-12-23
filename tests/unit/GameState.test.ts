@@ -48,8 +48,8 @@ describe('GameState - Initialization', () => {
     const board = createBoard();
     const turnManager = createTurnManager(2, 0);
     const deck = [
-      { id: 'hearts-A', suit: 'hearts', rank: 'A' },
-      { id: 'spades-K', suit: 'spades', rank: 'K' },
+      { id: 'hearts-A', suit: 'hearts' as const, rank: 'A' as const },
+      { id: 'spades-K', suit: 'spades' as const, rank: 'K' as const },
     ];
 
     const gameState = createGameState([player1, player2], board, turnManager, deck);

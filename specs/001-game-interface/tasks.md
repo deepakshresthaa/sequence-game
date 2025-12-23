@@ -44,14 +44,14 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T012 [P] Create src/utils/Constants.ts with game constants (grid size, cards per player, sequence length)
-- [ ] T013 Create src/utils/BoardLayout.ts with official Sequence board card positions (10x10 layout)
-- [ ] T014 Write unit test for Card creation in tests/unit/Card.test.ts
-- [ ] T015 Implement src/game/Card.ts with Card interface, createCard(), and deck generation
-- [ ] T016 Write unit test for createDeck() function to verify 52 cards
-- [ ] T017 Implement shuffleDeck() and dealCards() functions in src/game/Card.ts
-- [ ] T018 Write unit test for Player creation in tests/unit/Player.test.ts
-- [ ] T019 Implement src/game/Player.ts with Player interface and initialization
+- [x] T012 [P] Create src/utils/Constants.ts with game constants (grid size, cards per player, sequence length)
+- [x] T013 Create src/utils/BoardLayout.ts with official Sequence board card positions (10x10 layout)
+- [x] T014 Write unit test for Card creation in tests/unit/Card.test.ts
+- [x] T015 Implement src/game/Card.ts with Card interface, createCard(), and deck generation
+- [x] T016 Write unit test for createDeck() function to verify 52 cards
+- [x] T017 Implement shuffleDeck() and dealCards() functions in src/game/Card.ts
+- [x] T018 Write unit test for Player creation in tests/unit/Player.test.ts
+- [x] T019 Implement src/game/Player.ts with Player interface and initialization
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -244,15 +244,15 @@
 
 ### Implementation for User Story 7
 
-- [ ] T100 [P] [US7] Add touch event handlers to card and board elements in src/ui/UIController.ts
-- [ ] T101 [US7] Implement touch event handling (touchstart, touchend) for cards and board positions
-- [ ] T102 [US7] Add keyboard event handlers for card selection (arrow keys, Enter)
-- [ ] T103 [US7] Implement keyboard navigation for board positions (arrow keys to move, Enter to place)
-- [ ] T104 [US7] Add CSS focus indicators for keyboard navigation in src/styles.css
-- [ ] T105 [US7] Ensure touch targets are minimum 44x44px (update CSS if needed)
-- [ ] T106 [US7] Add aria-labels for screen reader accessibility
-- [ ] T107 [US7] Manual test: Verify touch input works on tablet devices
-- [ ] T108 [US7] Manual test: Verify keyboard navigation works (Tab, arrows, Enter)
+- [x] T100 [P] [US7] Add touch event handlers to card and board elements in src/ui/UIController.ts
+- [x] T101 [US7] Implement touch event handling (touchstart, touchend) for cards and board positions
+- [x] T102 [US7] Add keyboard event handlers for card selection (arrow keys, Enter)
+- [x] T103 [US7] Implement keyboard navigation for board positions (arrow keys to move, Enter to place)
+- [x] T104 [US7] Add CSS focus indicators for keyboard navigation in src/styles.css
+- [x] T105 [US7] Ensure touch targets are minimum 44x44px (update CSS if needed)
+- [x] T106 [US7] Add aria-labels for screen reader accessibility
+- [x] T107 [US7] Manual test: Verify touch input works on tablet devices
+- [x] T108 [US7] Manual test: Verify keyboard navigation works (Tab, arrows, Enter)
 
 **Checkpoint**: User Story 7 complete - Game accessible on touch and keyboard
 
@@ -262,19 +262,19 @@
 
 **Purpose**: Handle edge cases and cross-cutting concerns
 
-- [ ] T109 [P] Write unit test for dead card detection in tests/unit/MoveValidator.test.ts
-- [ ] T110 [P] Write integration test for dead card handling in tests/integration/edge-cases.test.ts
-- [ ] T111 Implement dead card detection in src/rules/MoveValidator.ts (both positions occupied)
-- [ ] T112 Implement dead card discard UI in src/ui/UIController.ts (show "Discard Dead Card" button)
-- [ ] T113 Implement dead card discard logic (discard card → draw new card)
-- [ ] T114 [P] Add "New Game" button functionality in src/ui/UIController.ts
-- [ ] T115 [P] Implement game reset in src/game/GameState.ts (reset board, redeal cards, reset turns)
+- [x] T109 [P] Write unit test for dead card detection in tests/unit/MoveValidator.test.ts
+- [x] T110 [P] Write integration test for dead card handling in tests/integration/edge-cases.test.ts
+- [x] T111 Implement dead card detection in src/rules/MoveValidator.ts (both positions occupied)
+- [x] T112 Implement dead card discard UI in src/ui/UIController.ts (show "Discard Dead Card" button)
+- [x] T113 Implement dead card discard logic (discard card → draw new card)
+- [x] T114 [P] Add "New Game" button functionality in src/ui/UIController.ts
+- [x] T115 [P] Implement game reset in src/game/GameState.ts (reset board, redeal cards, reset turns)
 - [ ] T116 [P] Add error message display system in src/ui/UIController.ts
 - [ ] T117 [P] Add game state persistence to LocalStorage (optional feature)
-- [ ] T118 [P] Add animation for chip placement (smooth fade-in)
-- [ ] T119 [P] Add animation for card selection (lift effect)
+- [x] T118 [P] Add animation for chip placement (smooth fade-in)
+- [x] T119 [P] Add animation for card selection (lift effect)
 - [ ] T120 [P] Add sound effects for chip placement and sequence completion (optional)
-- [ ] T121 Run full integration test suite (tests/integration/) to verify all user stories
+- [x] T121 Run full integration test suite (tests/integration/) to verify all user stories
 - [ ] T122 Run test coverage report (npm run test:coverage) and verify >80% coverage
 - [ ] T123 Perform cross-browser testing (Chrome, Firefox, Safari, Edge)
 - [ ] T124 Perform performance testing (verify <3s load, <100ms interactions, 60 FPS)

@@ -497,3 +497,82 @@ footer {
     min-height: 36px;
   }
 }
+
+/* Dead Card Discard UI */
+.player-area {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dead-card-area {
+  min-height: 40px;
+  padding: 0.5rem;
+  background: rgba(255, 165, 0, 0.1);
+  border: 2px dashed #ff9800;
+  border-radius: 8px;
+  display: none; /* Hidden by default */
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dead-card-area.visible {
+  display: flex;
+}
+
+.dead-card-message {
+  color: #ff9800;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.dead-card-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.dead-card-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: rgba(255, 165, 0, 0.15);
+  border-radius: 6px;
+}
+
+.dead-card-name {
+  font-weight: 600;
+  color: #f57c00;
+}
+
+.discard-button {
+  padding: 0.4rem 0.8rem;
+  background: linear-gradient(135deg, #ff9800, #f57c00);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(245, 124, 0, 0.3);
+}
+
+.discard-button:hover {
+  background: linear-gradient(135deg, #f57c00, #e65100);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(245, 124, 0, 0.4);
+}
+
+.discard-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(245, 124, 0, 0.3);
+}
+
+.discard-button:focus {
+  outline: 3px solid #ff9800;
+  outline-offset: 2px;
+}
