@@ -11,8 +11,18 @@ import { detectSequences, getWinner } from './game/SequenceDetector';
 import type { Sequence } from './game/SequenceDetector';
 import { CARDS_PER_PLAYER_2P } from './utils/Constants';
 import type { ChipColor } from './utils/Constants';
+import { GameClient } from './network/GameClient';
+import { LobbyScreen } from './ui/LobbyScreen';
+import { WaitingRoom } from './ui/WaitingRoom';
 
-console.log('Sequence Game - Hot Seat Mode');
+console.log('Sequence Game - Multiplayer Network Play');
+
+// Multiplayer networking
+let gameClient: GameClient;
+let lobbyScreen: LobbyScreen;
+let waitingRoom: WaitingRoom;
+let isMultiplayerMode = false;
+let currentPlayerIndex: 0 | 1 = 0;
 
 // Game state
 let gameBoard: Board;
@@ -25,7 +35,7 @@ let selectedCardId: string | null = null;
 let remainingDeck: any[] = [];
 
 // Entry point for game initialization
-function initializeGame() {
+function initializeGame(serverGameState?: any) {
   const app = document.getElementById('app');
   if (!app) {
     console.error('App container not found');
@@ -51,14 +61,32 @@ function initializeGame() {
     return;
   }
 
-  // Create and deal cards to players
-  const deck = shuffleDeck(createDeck());
-  const { hands, remainingDeck: deckRemaining } = dealCards(deck, 2, CARDS_PER_PLAYER_2P);
-  remainingDeck = deckRemaining;
+  let hands: any[][];
 
-  // Create players
-  let player1 = createPlayer(1, 'Player 1');
-  let player2 = createPlayer(2, 'Player 2');
+  // Use server-provided cards if available (multiplayer), otherwise deal locally (single-player)
+  if (serverGameState && serverGameState.players) {
+    // Multiplayer: Use server-dealt cards
+    hands = [
+      serverGameState.players[0].hand,
+      serverGameState.players[1].hand
+    ];
+    remainingDeck = serverGameState.deck || [];
+    console.log('Using server-dealt cards');
+  } else {
+    // Single-player/local: Deal cards locally
+    const deck = shuffleDeck(createDeck());
+    const { hands: dealtHands, remainingDeck: deckRemaining } = dealCards(deck, 2, CARDS_PER_PLAYER_2P);
+    hands = dealtHands;
+    remainingDeck = deckRemaining;
+    console.log('Using locally-dealt cards');
+  }
+
+  // Create players with server-provided names if available
+  const player1Name = serverGameState?.players?.[0]?.name || 'Player 1';
+  const player2Name = serverGameState?.players?.[1]?.name || 'Player 2';
+
+  let player1 = createPlayer(1, player1Name);
+  let player2 = createPlayer(2, player2Name);
 
   // Add dealt cards to player hands
   hands[0].forEach(card => {
@@ -69,7 +97,7 @@ function initializeGame() {
   });
 
   currentPlayers = [player1, player2];
-  currentTurn = 0;
+  currentTurn = serverGameState?.currentTurn ?? 0;
 
   // Render player hands
   renderPlayerHands();
@@ -86,29 +114,97 @@ function initializeGame() {
 function renderPlayerHands() {
   const player1Container = document.getElementById('player1-hand');
   const player2Container = document.getElementById('player2-hand');
+  const playerHandsContainer = document.getElementById('player-hands');
 
-  if (player1Container && currentPlayers[0]) {
-    player1Renderer = new CardHandRenderer(player1Container);
-    player1Renderer.render(currentPlayers[0].hand);
+  if (isMultiplayerMode) {
+    // Add multiplayer class to center the visible hand
+    if (playerHandsContainer) {
+      playerHandsContainer.classList.add('multiplayer-mode');
+    }
 
-    // Handle card selection for player 1
-    player1Renderer.onCardSelected((cardId) => {
-      if (currentTurn === 0) {
-        handleCardSelection(cardId);
+    // MULTIPLAYER MODE: Only render and show current player's hand
+    if (currentPlayerIndex === 0) {
+      // I'm player 0 (host) - only show player 1 hand (my hand)
+      const player1Area = player1Container?.parentElement;
+      const player2Area = player2Container?.parentElement;
+
+      if (player1Container && player1Area) {
+        player1Area.style.display = 'flex';
+        player1Container.style.display = 'block';
+        player1Renderer = new CardHandRenderer(player1Container);
+        player1Renderer.render(currentPlayers[0].hand);
+        player1Renderer.onCardSelected((cardId) => {
+          if (currentTurn === 0) {
+            handleCardSelection(cardId);
+          }
+        });
       }
-    });
-  }
 
-  if (player2Container && currentPlayers[1]) {
-    player2Renderer = new CardHandRenderer(player2Container);
-    player2Renderer.render(currentPlayers[1].hand);
-
-    // Handle card selection for player 2
-    player2Renderer.onCardSelected((cardId) => {
-      if (currentTurn === 1) {
-        handleCardSelection(cardId);
+      // Hide player 2 area AND hand (opponent) - don't render it at all
+      if (player2Container && player2Area) {
+        player2Area.style.display = 'none';
+        player2Container.style.display = 'none';
+        player2Container.innerHTML = ''; // Clear any previous content
       }
-    });
+    } else {
+      // I'm player 1 (guest) - only show player 2 hand (my hand)
+      const player1Area = player1Container?.parentElement;
+      const player2Area = player2Container?.parentElement;
+
+      if (player2Container && player2Area) {
+        player2Area.style.display = 'flex';
+        player2Container.style.display = 'block';
+        player2Renderer = new CardHandRenderer(player2Container);
+        player2Renderer.render(currentPlayers[1].hand);
+        player2Renderer.onCardSelected((cardId) => {
+          if (currentTurn === 1) {
+            handleCardSelection(cardId);
+          }
+        });
+      }
+
+      // Hide player 1 area AND hand (opponent) - don't render it at all
+      if (player1Container && player1Area) {
+        player1Area.style.display = 'none';
+        player1Container.style.display = 'none';
+        player1Container.innerHTML = ''; // Clear any previous content
+      }
+    }
+  } else {
+    // HOT-SEAT MODE: Show both hands
+    // Remove multiplayer class
+    if (playerHandsContainer) {
+      playerHandsContainer.classList.remove('multiplayer-mode');
+    }
+
+    // Show both player areas
+    const player1Area = player1Container?.parentElement;
+    const player2Area = player2Container?.parentElement;
+    if (player1Area) player1Area.style.display = 'flex';
+    if (player2Area) player2Area.style.display = 'flex';
+
+    if (player1Container) player1Container.style.display = 'block';
+    if (player2Container) player2Container.style.display = 'block';
+
+    if (player1Container && currentPlayers[0]) {
+      player1Renderer = new CardHandRenderer(player1Container);
+      player1Renderer.render(currentPlayers[0].hand);
+      player1Renderer.onCardSelected((cardId) => {
+        if (currentTurn === 0) {
+          handleCardSelection(cardId);
+        }
+      });
+    }
+
+    if (player2Container && currentPlayers[1]) {
+      player2Renderer = new CardHandRenderer(player2Container);
+      player2Renderer.render(currentPlayers[1].hand);
+      player2Renderer.onCardSelected((cardId) => {
+        if (currentTurn === 1) {
+          handleCardSelection(cardId);
+        }
+      });
+    }
   }
 }
 
@@ -148,6 +244,13 @@ function handleBoardClick(row: number, col: number) {
     return;
   }
 
+  // In multiplayer mode, only allow moves on your turn
+  if (isMultiplayerMode && currentTurn !== currentPlayerIndex) {
+    console.log('Not your turn!');
+    showInvalidFeedback(row, col);
+    return;
+  }
+
   // Capture the selected card ID for use in callbacks (TypeScript null check)
   const cardId = selectedCardId;
   const currentPlayer = currentPlayers[currentTurn];
@@ -162,6 +265,16 @@ function handleBoardClick(row: number, col: number) {
   // Check if One-Eyed Jack (chip removal)
   const isRemovalCard = isOneEyedJack(cardId);
 
+  // MULTIPLAYER MODE: Send move to server
+  if (isMultiplayerMode && gameClient) {
+    const moveType = isRemovalCard ? 'remove_chip' : 'place_chip';
+    console.log(`Sending move to server: ${moveType} at (${row}, ${col})`);
+    gameClient.makeMove(moveType, cardId, { row, col });
+    // Server will broadcast move_made, which we'll handle to update UI
+    return;
+  }
+
+  // HOT-SEAT MODE: Apply move immediately (original logic)
   if (isRemovalCard) {
     // Remove opponent chip with animation
     const positionElement = document.querySelector(
@@ -450,11 +563,247 @@ function handleDiscardDeadCard(playerIndex: number, cardId: string) {
   console.log(`Dead card ${cardId} discarded and new card drawn`);
 }
 
-// Initialize game when DOM is ready
+/**
+ * Initialize multiplayer mode (Phase 3)
+ */
+async function initializeMultiplayer() {
+  console.log('Initializing multiplayer mode...');
+
+  // Initialize GameClient
+  gameClient = new GameClient();
+
+  try {
+    await gameClient.connect();
+    console.log('Connected to game server');
+  } catch (error) {
+    console.error('Failed to connect to game server:', error);
+    alert('Failed to connect to game server. Please make sure the server is running.');
+    return;
+  }
+
+  // Initialize UI components
+  lobbyScreen = new LobbyScreen('lobby-container');
+  waitingRoom = new WaitingRoom('waiting-room-container');
+
+  // Initially hide game board and waiting room, show lobby
+  const gameContainer = document.getElementById('game-container');
+  const waitingContainer = document.getElementById('waiting-room-container');
+
+  if (gameContainer) gameContainer.style.display = 'none';
+  if (waitingContainer) waitingContainer.style.display = 'none';
+
+  // Show lobby screen
+  lobbyScreen.render();
+  lobbyScreen.show();
+
+  // Handle create game
+  lobbyScreen.setOnCreateGame((playerName) => {
+    console.log(`Creating game for player: ${playerName}`);
+    gameClient.createGame(playerName);
+  });
+
+  // Handle join game (Phase 4)
+  lobbyScreen.setOnJoinGame((gameCode, playerName) => {
+    console.log(`Joining game ${gameCode} as ${playerName}`);
+
+    // Check for existing session token for reconnection
+    const savedGameCode = localStorage.getItem('game_code');
+    const sessionToken = savedGameCode === gameCode ? localStorage.getItem('session_token') : null;
+
+    gameClient.joinGame(gameCode, playerName, sessionToken || undefined);
+  });
+
+  // Handle game_created event (T029 - Store session token)
+  gameClient.on('game_created', (payload: any) => {
+    console.log('Game created:', payload);
+
+    // Store session token in LocalStorage for reconnection (T029)
+    localStorage.setItem('session_token', payload.sessionToken);
+    localStorage.setItem('game_code', payload.gameCode);
+    localStorage.setItem('player_name', payload.playerName);
+
+    console.log('Session token stored in LocalStorage');
+
+    // Store player index
+    currentPlayerIndex = payload.playerIndex;
+    isMultiplayerMode = true;
+
+    // Hide lobby, show waiting room
+    lobbyScreen.hide();
+
+    waitingRoom.setState({
+      gameCode: payload.gameCode,
+      playerName: payload.playerName,
+      isHost: true,
+      canStart: false
+    });
+
+    // Wire up start game button
+    waitingRoom.setOnStartGame(() => {
+      console.log('Starting game...');
+      gameClient.startGame();
+    });
+
+    waitingRoom.show();
+  });
+
+  // Handle player_joined event (Phase 4)
+  gameClient.on('player_joined', (payload: any) => {
+    console.log('Player joined:', payload);
+
+    // Store session token if this is us joining
+    if (payload.playerIndex === 1) {
+      // This is the guest who just joined
+      localStorage.setItem('session_token', payload.sessionToken);
+      localStorage.setItem('game_code', payload.gameCode);
+      localStorage.setItem('player_name', payload.playerName);
+
+      currentPlayerIndex = payload.playerIndex;
+      isMultiplayerMode = true;
+
+      // Hide lobby, show waiting room
+      lobbyScreen.hide();
+
+      waitingRoom.setState({
+        gameCode: payload.gameCode,
+        playerName: payload.playerName,
+        opponentName: payload.opponentName,
+        isHost: false,
+        canStart: false
+      });
+
+      waitingRoom.show();
+    } else {
+      // Host receiving notification that guest joined
+      console.log(`${payload.playerName} joined the game`);
+
+      waitingRoom.setState({
+        gameCode: payload.gameCode || localStorage.getItem('game_code') || '',
+        playerName: localStorage.getItem('player_name') || payload.opponentName,
+        opponentName: payload.playerName,
+        isHost: true,
+        canStart: true // Now host can start the game
+      });
+    }
+  });
+
+  // Handle game_started event (Phase 5)
+  gameClient.on('game_started', (payload: any) => {
+    console.log('Game started:', payload);
+
+    // Update player index from server (CRITICAL for hand privacy)
+    currentPlayerIndex = payload.yourPlayerIndex;
+
+    // Hide waiting room, show game board
+    waitingRoom.hide();
+    const gameContainer = document.getElementById('game-container');
+    if (gameContainer) gameContainer.style.display = 'block';
+
+    // Initialize game with server-provided game state (cards dealt on server)
+    initializeGame(payload.gameState);
+
+    console.log(`Game started! You are player ${payload.yourPlayerIndex}`);
+  });
+
+  // Handle move_made event (Phase 5 - T059)
+  gameClient.on('move_made', (payload: any) => {
+    console.log('Move received from server:', payload);
+    const { move, currentTurn: serverTurn } = payload;
+    const { playerIndex, moveType, cardId, position } = move;
+
+    // Apply the move to local game state
+    if (moveType === 'place_chip') {
+      gameBoard = setChip(gameBoard, position.row, position.col,
+        currentPlayers[playerIndex].color);
+
+      // Mark chip as new for animation
+      boardRenderer.markChipAsNew(position.row, position.col);
+    } else if (moveType === 'remove_chip') {
+      // Apply removal with animation
+      const positionElement = document.querySelector(
+        `[data-row="${position.row}"][data-col="${position.col}"]`
+      );
+      const chipElement = positionElement?.querySelector('.chip');
+
+      if (chipElement) {
+        chipElement.classList.add('chip-removing');
+        setTimeout(() => {
+          gameBoard = removeChip(gameBoard, position.row, position.col);
+          boardRenderer.render(gameBoard);
+          boardRenderer.onPositionClick(handleBoardClick);
+        }, 300);
+      } else {
+        gameBoard = removeChip(gameBoard, position.row, position.col);
+      }
+    }
+
+    // Remove card from player's hand and draw new card
+    currentPlayers[playerIndex] = removeCardFromHand(currentPlayers[playerIndex], cardId);
+    if (remainingDeck.length > 0) {
+      const newCard = remainingDeck.shift();
+      currentPlayers[playerIndex] = addCardToHand(currentPlayers[playerIndex], newCard!);
+    }
+
+    // Clear selection and highlights if this was my move
+    if (playerIndex === currentPlayerIndex) {
+      selectedCardId = null;
+      boardRenderer.clearHighlights();
+    }
+
+    // Re-render board and hands
+    boardRenderer.render(gameBoard);
+    boardRenderer.onPositionClick(handleBoardClick);
+    renderPlayerHands();
+
+    // Detect sequences after chip placement/removal
+    const sequences = detectSequences(gameBoard);
+    if (sequences.length > 0) {
+      boardRenderer.highlightSequences(sequences);
+    }
+
+    // Check for winner
+    const winner = getWinner(sequences);
+    if (winner) {
+      // Report winner to server (server will broadcast game_ended to both players)
+      const winnerPlayerIndex = winner === 'blue' ? 0 : 1;
+      gameClient.reportGameEnd(winner, winnerPlayerIndex);
+      // Don't show modal yet - wait for server's game_ended event
+      return;
+    }
+
+    // Update turn from server
+    currentTurn = serverTurn;
+    updateTurnIndicator();
+
+    // Update dead card UI for the new current player
+    updateDeadCardUI(currentTurn);
+
+    console.log(`Move applied: Player ${playerIndex} ${moveType} at (${position?.row}, ${position?.col})`);
+  });
+
+  // Handle game_ended event (Phase 5 - T060)
+  gameClient.on('game_ended', (payload: any) => {
+    console.log('Game ended:', payload);
+    const { winner, winnerName, reason } = payload;
+
+    // Show winner modal to both players
+    showWinnerModal(winner);
+
+    console.log(`Game ended! Winner: ${winnerName} (${winner}). Reason: ${reason}`);
+  });
+
+  // Handle errors
+  gameClient.on('error', (payload: any) => {
+    console.error('Game error:', payload);
+    alert(`Error: ${payload.message}`);
+  });
+}
+
+// Initialize multiplayer when DOM is ready
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initializeGame);
+  document.addEventListener('DOMContentLoaded', initializeMultiplayer);
 } else {
-  initializeGame();
+  initializeMultiplayer();
 }
 
 // Wire up New Game button

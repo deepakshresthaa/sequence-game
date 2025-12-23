@@ -8,7 +8,7 @@ export default defineConfig({
   workers: 1, // Single worker for game tests
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:3001',
+    baseURL: 'http://localhost:5173',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -22,8 +22,8 @@ export default defineConfig({
 
   webServer: {
     command: 'npm run dev',
-    url: 'http://localhost:3001',
-    reuseExistingServer: !process.env.CI,
+    url: 'http://localhost:5173',
+    reuseExistingServer: true, // Use existing server
     timeout: 120 * 1000,
   },
 });
