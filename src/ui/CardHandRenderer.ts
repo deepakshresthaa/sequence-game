@@ -79,6 +79,19 @@ export class CardHandRenderer {
     // Format card display
     const { rank, suitSymbol } = formatCard(card);
 
+    // Accessibility: Make card keyboard focusable
+    cardElement.setAttribute('tabindex', '0');
+    cardElement.setAttribute('role', 'button');
+
+    // Accessibility: Add descriptive aria-label
+    let ariaLabel = `${rank} of ${card.suit}`;
+    if (rank === 'J') {
+      const isWild = card.suit === 'hearts' || card.suit === 'diamonds';
+      ariaLabel += isWild ? ' - Wild card, place anywhere' : ' - Remove opponent chip';
+    }
+    cardElement.setAttribute('aria-label', ariaLabel);
+    cardElement.setAttribute('aria-pressed', 'false');
+
     // Create card content
     const rankElement = document.createElement('span');
     rankElement.className = 'card-rank';
@@ -109,6 +122,24 @@ export class CardHandRenderer {
     cardElement.addEventListener('click', () => {
       this.handleCardClick(card.id);
     });
+
+    // Add keyboard handler (Enter or Space)
+    cardElement.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault(); // Prevent page scroll on Space
+        this.handleCardClick(card.id);
+      }
+    });
+
+    // Add touch handler for better mobile support
+    cardElement.addEventListener('touchstart', (e: TouchEvent) => {
+      e.preventDefault(); // Prevent ghost click
+    }, { passive: false });
+
+    cardElement.addEventListener('touchend', (e: TouchEvent) => {
+      e.preventDefault();
+      this.handleCardClick(card.id);
+    }, { passive: false });
 
     return cardElement;
   }
@@ -145,6 +176,7 @@ export class CardHandRenderer {
     const cardElement = this.container.querySelector(`[data-card-id="${cardId}"]`);
     if (cardElement) {
       cardElement.classList.add('card-selected');
+      cardElement.setAttribute('aria-pressed', 'true'); // Accessibility
       this.selectedCardId = cardId;
     }
   }
@@ -156,6 +188,7 @@ export class CardHandRenderer {
     const selectedCards = this.container.querySelectorAll('.card-selected');
     selectedCards.forEach(card => {
       card.classList.remove('card-selected');
+      card.setAttribute('aria-pressed', 'false'); // Accessibility
     });
     this.selectedCardId = null;
   }

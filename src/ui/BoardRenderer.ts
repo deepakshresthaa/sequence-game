@@ -73,8 +73,25 @@ export class BoardRenderer {
         positionElement.setAttribute('data-col', String(col));
 
         // Add corner class if applicable
-        if (isCornerPosition(row, col)) {
+        const isCorner = isCornerPosition(row, col);
+        if (isCorner) {
           positionElement.classList.add('corner');
+        }
+
+        // Accessibility: Make position keyboard focusable
+        if (!isCorner) {
+          positionElement.setAttribute('tabindex', '0');
+          positionElement.setAttribute('role', 'button');
+
+          // Accessibility: Add descriptive aria-label
+          const cardText = formatCardId(position.cardId);
+          let ariaLabel = `Position Row ${row + 1} Column ${col + 1}, ${cardText}`;
+          if (position.chip) {
+            ariaLabel += `, occupied by ${position.chip} chip`;
+          } else {
+            ariaLabel += `, empty`;
+          }
+          positionElement.setAttribute('aria-label', ariaLabel);
         }
 
         // Add click handler
@@ -83,6 +100,28 @@ export class BoardRenderer {
             this.clickHandler(row, col);
           }
         });
+
+        // Add keyboard handler (Enter or Space)
+        positionElement.addEventListener('keydown', (e: KeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault(); // Prevent page scroll on Space
+            if (this.clickHandler) {
+              this.clickHandler(row, col);
+            }
+          }
+        });
+
+        // Add touch handlers for better mobile support
+        positionElement.addEventListener('touchstart', (e: TouchEvent) => {
+          e.preventDefault(); // Prevent ghost click
+        }, { passive: false });
+
+        positionElement.addEventListener('touchend', (e: TouchEvent) => {
+          e.preventDefault();
+          if (this.clickHandler) {
+            this.clickHandler(row, col);
+          }
+        }, { passive: false });
 
         // Display card ID
         const cardLabel = document.createElement('span');

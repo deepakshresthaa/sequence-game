@@ -79,13 +79,22 @@ h1 {
   position: relative;
   cursor: pointer;
   transition: background-color 0.2s, transform 0.1s;
-  min-height: 44px;
+  min-height: 44px; /* Accessibility: Minimum touch target */
+  min-width: 44px;
   border-radius: 4px;
 }
 
 .board-position:hover {
   background-color: #2a2a2a;
   transform: scale(1.05);
+}
+
+/* Keyboard focus indicator for board positions */
+.board-position:focus {
+  outline: 3px solid #4a9eff;
+  outline-offset: -3px;
+  box-shadow: 0 0 0 4px rgba(74, 158, 255, 0.3);
+  z-index: 5;
 }
 
 .board-position.corner {
@@ -231,6 +240,15 @@ h1 {
   user-select: none;
   position: relative;
   transition: transform 0.2s, box-shadow 0.2s;
+  min-width: 44px; /* Accessibility: Minimum touch target */
+  min-height: 44px;
+}
+
+/* Keyboard focus indicator for cards */
+.card:focus {
+  outline: 3px solid #4a9eff;
+  outline-offset: 3px;
+  box-shadow: 0 4px 12px rgba(74, 158, 255, 0.5);
 }
 
 .card-clickable {
