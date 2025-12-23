@@ -28,10 +28,19 @@ function formatCardId(cardId: string | null): string {
 }
 
 /**
+ * Position interface for highlighting
+ */
+export interface Position {
+  row: number;
+  col: number;
+}
+
+/**
  * BoardRenderer class for rendering board to DOM
  */
 export class BoardRenderer {
   private container: HTMLElement;
+  private clickHandler: ((row: number, col: number) => void) | null = null;
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -68,6 +77,13 @@ export class BoardRenderer {
           positionElement.classList.add('corner');
         }
 
+        // Add click handler
+        positionElement.addEventListener('click', () => {
+          if (this.clickHandler) {
+            this.clickHandler(row, col);
+          }
+        });
+
         // Display card ID
         const cardLabel = document.createElement('span');
         cardLabel.className = 'card-label';
@@ -88,5 +104,42 @@ export class BoardRenderer {
     }
 
     this.container.appendChild(boardGrid);
+  }
+
+  /**
+   * Highlight valid positions on the board
+   * @param positions Array of positions to highlight
+   */
+  highlightPositions(positions: Position[]): void {
+    // Clear previous highlights
+    this.clearHighlights();
+
+    // Add highlight class to valid positions
+    positions.forEach(({ row, col }) => {
+      const positionElement = this.container.querySelector(
+        `[data-row="${row}"][data-col="${col}"]`
+      );
+      if (positionElement) {
+        positionElement.classList.add('valid-position');
+      }
+    });
+  }
+
+  /**
+   * Clear all position highlights
+   */
+  clearHighlights(): void {
+    const highlightedPositions = this.container.querySelectorAll('.valid-position');
+    highlightedPositions.forEach(element => {
+      element.classList.remove('valid-position');
+    });
+  }
+
+  /**
+   * Register callback for position click events
+   * @param handler Function to call when a position is clicked
+   */
+  onPositionClick(handler: (row: number, col: number) => void): void {
+    this.clickHandler = handler;
   }
 }

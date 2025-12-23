@@ -14,6 +14,8 @@ export interface BoardPosition {
   col: number;
   cardId: string | null; // null for corner positions
   chip: ChipColor | null; // null if no chip placed
+  isCorner: boolean; // true if this is a corner free space
+  isPartOfSequence: boolean; // true if chip is part of a completed sequence
 }
 
 /**
@@ -34,11 +36,14 @@ export function createBoard(): Board {
     const rowPositions: BoardPosition[] = [];
 
     for (let col = 0; col < GRID_COLS; col++) {
+      const isCorner = isCornerPosition(row, col);
       rowPositions.push({
         row,
         col,
         cardId: getCardAtPosition(row, col),
         chip: null,
+        isCorner,
+        isPartOfSequence: false,
       });
     }
 

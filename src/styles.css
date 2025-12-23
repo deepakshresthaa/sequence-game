@@ -129,6 +129,40 @@ h1 {
   background: radial-gradient(circle at 30% 30%, #4ade80, #16a34a);
 }
 
+/* Valid Position Highlighting */
+.board-position.valid-position {
+  background-color: rgba(74, 158, 255, 0.3);
+  outline: 2px solid #4a9eff;
+  outline-offset: -2px;
+  cursor: pointer;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.board-position.valid-position:hover {
+  background-color: rgba(74, 158, 255, 0.5);
+  transform: scale(1.1);
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(74, 158, 255, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(74, 158, 255, 0);
+  }
+}
+
+/* Invalid Position Feedback */
+.board-position.invalid-shake {
+  animation: shake 0.5s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
 /* Player Hands */
 #player-hands {
   display: flex;
