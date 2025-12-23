@@ -172,20 +172,22 @@ function handleBoardClick(row: number, col: number) {
         // Complete the move after removal
         completeMoveAndCheckWin(row, col, currentPlayer, selectedCardId);
       }, 300);
+      return; // Important: prevent further execution
     } else {
       // No chip to remove, just complete the move
       gameBoard = removeChip(gameBoard, row, col);
       completeMoveAndCheckWin(row, col, currentPlayer, selectedCardId);
+      return; // Important: prevent further execution
     }
-  } else {
-    // Place chip on board
-    gameBoard = setChip(gameBoard, row, col, currentPlayer.color);
-
-    // Mark chip as new for animation
-    boardRenderer.markChipAsNew(row, col);
-
-    completeMoveAndCheckWin(row, col, currentPlayer, selectedCardId);
   }
+
+  // Place chip on board (only reached if NOT a removal card)
+  gameBoard = setChip(gameBoard, row, col, currentPlayer.color);
+
+  // Mark chip as new for animation
+  boardRenderer.markChipAsNew(row, col);
+
+  completeMoveAndCheckWin(row, col, currentPlayer, selectedCardId);
 }
 
 /**
