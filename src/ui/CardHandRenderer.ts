@@ -91,6 +91,20 @@ export class CardHandRenderer {
     cardElement.appendChild(rankElement);
     cardElement.appendChild(suitElement);
 
+    // Add special indicator for Jack cards
+    if (rank === 'J') {
+      const jackBadge = document.createElement('div');
+      jackBadge.className = 'jack-badge';
+
+      // Two-Eyed Jacks (hearts, diamonds) = WILD
+      // One-Eyed Jacks (spades, clubs) = REMOVE
+      const badgeText = (card.suit === 'hearts' || card.suit === 'diamonds') ? 'WILD' : 'REMOVE';
+      jackBadge.textContent = badgeText;
+
+      cardElement.appendChild(jackBadge);
+      cardElement.classList.add('card-jack');
+    }
+
     // Add click handler
     cardElement.addEventListener('click', () => {
       this.handleCardClick(card.id);

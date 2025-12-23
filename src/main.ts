@@ -6,6 +6,9 @@ import type { Player } from './game/Player';
 import { createDeck, shuffleDeck, dealCards } from './game/Card';
 import { CardHandRenderer } from './ui/CardHandRenderer';
 import { canPlaceChip, getValidPositions, isDeadCard } from './rules/MoveValidator';
+import { isOneEyedJack } from './game/Card';
+import { detectSequences, getWinner } from './game/SequenceDetector';
+import type { Sequence } from './game/SequenceDetector';
 import { CARDS_PER_PLAYER_2P } from './utils/Constants';
 
 console.log('Sequence Game - Hot Seat Mode');
@@ -146,11 +149,44 @@ function handleBoardClick(row: number, col: number) {
     return;
   }
 
-  // Place chip on board
-  gameBoard = setChip(gameBoard, row, col, currentPlayer.color);
+  // Check if One-Eyed Jack (chip removal)
+  const isRemovalCard = isOneEyedJack(selectedCardId);
 
+  if (isRemovalCard) {
+    // Remove opponent chip with animation
+    const positionElement = document.querySelector(
+      `[data-row="${row}"][data-col="${col}"]`
+    );
+    const chipElement = positionElement?.querySelector('.chip');
+
+    if (chipElement) {
+      chipElement.classList.add('chip-removing');
+      // Wait for animation before removing from state
+      setTimeout(() => {
+        // Remove the chip (leave spot empty)
+        gameBoard = removeChip(gameBoard, row, col);
+
+        // Complete the move after removal
+        completeMoveAndCheckWin(row, col, currentPlayer, selectedCardId);
+      }, 300);
+    } else {
+      // No chip to remove, just complete the move
+      gameBoard = removeChip(gameBoard, row, col);
+      completeMoveAndCheckWin(row, col, currentPlayer, selectedCardId);
+    }
+  } else {
+    // Place chip on board
+    gameBoard = setChip(gameBoard, row, col, currentPlayer.color);
+    completeMoveAndCheckWin(row, col, currentPlayer, selectedCardId);
+  }
+}
+
+/**
+ * Complete the move and check for win condition
+ */
+function completeMoveAndCheckWin(row: number, col: number, player: Player, cardId: string) {
   // Remove card from player's hand
-  currentPlayers[currentTurn] = removeCardFromHand(currentPlayer, selectedCardId);
+  currentPlayers[currentTurn] = removeCardFromHand(player, cardId);
 
   // Draw new card if deck has cards
   if (remainingDeck.length > 0) {
@@ -168,11 +204,26 @@ function handleBoardClick(row: number, col: number) {
   boardRenderer.onPositionClick(handleBoardClick);
   renderCurrentPlayerHand();
 
+  // Detect sequences after chip placement/removal
+  const sequences = detectSequences(gameBoard);
+
+  // Highlight detected sequences
+  if (sequences.length > 0) {
+    boardRenderer.highlightSequences(sequences);
+  }
+
+  // Check for winner
+  const winner = getWinner(sequences);
+  if (winner) {
+    showWinnerModal(winner);
+    return; // Stop game flow
+  }
+
   // Switch turn
   currentTurn = currentTurn === 0 ? 1 : 0;
   updateTurnIndicator();
 
-  console.log(`Chip placed at (${row}, ${col})`);
+  console.log(`Move completed at (${row}, ${col})`);
 }
 
 /**
@@ -221,6 +272,41 @@ function updateTurnIndicator() {
     const currentPlayer = currentPlayers[currentTurn];
     turnIndicator.textContent = `${currentPlayer.name}'s Turn (${currentPlayer.color})`;
   }
+}
+
+/**
+ * Show winner modal
+ */
+function showWinnerModal(winner: ChipColor) {
+  // Get the winning player
+  const winningPlayer = currentPlayers.find(p => p.color === winner);
+  if (!winningPlayer) return;
+
+  // Create modal
+  const modal = document.createElement('div');
+  modal.className = 'winner-modal';
+
+  const modalContent = document.createElement('div');
+  modalContent.className = 'winner-modal-content';
+
+  const title = document.createElement('h2');
+  title.textContent = '🎉 Winner! 🎉';
+
+  const message = document.createElement('p');
+  message.textContent = `${winningPlayer.name} (${winner}) wins with 2 sequences!`;
+
+  const newGameButton = document.createElement('button');
+  newGameButton.textContent = 'New Game';
+  newGameButton.addEventListener('click', () => {
+    window.location.reload(); // Simple reload for now
+  });
+
+  modalContent.appendChild(title);
+  modalContent.appendChild(message);
+  modalContent.appendChild(newGameButton);
+  modal.appendChild(modalContent);
+
+  document.body.appendChild(modal);
 }
 
 // Initialize game when DOM is ready

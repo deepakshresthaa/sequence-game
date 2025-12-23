@@ -129,6 +129,21 @@ h1 {
   background: radial-gradient(circle at 30% 30%, #4ade80, #16a34a);
 }
 
+.chip-removing {
+  animation: fadeOut 0.3s ease-out forwards;
+}
+
+@keyframes fadeOut {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
 /* Valid Position Highlighting */
 .board-position.valid-position {
   background-color: rgba(74, 158, 255, 0.3);
@@ -161,6 +176,24 @@ h1 {
   0%, 100% { transform: translateX(0); }
   10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
   20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+/* Sequence Highlighting */
+.board-position.sequence-highlight {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(245, 158, 11, 0.3));
+  outline: 3px solid #f59e0b;
+  outline-offset: -3px;
+  animation: sequenceGlow 2s ease-in-out infinite;
+  z-index: 10;
+}
+
+@keyframes sequenceGlow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.6), inset 0 0 20px rgba(251, 191, 36, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(245, 158, 11, 0.9), inset 0 0 30px rgba(251, 191, 36, 0.6);
+  }
 }
 
 /* Player Hands */
@@ -237,6 +270,100 @@ h1 {
 
 .card-black {
   color: #1f2937;
+}
+
+/* Jack Card Special Indicators */
+.card-jack {
+  border: 2px solid #f59e0b;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+}
+
+.jack-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+  font-size: 0.5rem;
+  font-weight: 700;
+  padding: 2px 4px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+/* Winner Modal */
+.winner-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.winner-modal-content {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+  padding: 3rem;
+  border-radius: 16px;
+  text-align: center;
+  border: 3px solid #f59e0b;
+  box-shadow: 0 0 60px rgba(245, 158, 11, 0.6);
+  animation: scaleIn 0.5s ease-out;
+}
+
+.winner-modal h2 {
+  font-size: 3rem;
+  margin: 0 0 1rem 0;
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.winner-modal p {
+  font-size: 1.5rem;
+  margin: 0 0 2rem 0;
+  color: #f0f0f0;
+}
+
+.winner-modal button {
+  padding: 1rem 3rem;
+  font-size: 1.2rem;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.2s;
+  font-weight: 700;
+}
+
+.winner-modal button:hover {
+  transform: scale(1.05);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* Footer */

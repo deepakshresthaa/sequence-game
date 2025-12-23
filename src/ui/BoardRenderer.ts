@@ -142,4 +142,26 @@ export class BoardRenderer {
   onPositionClick(handler: (row: number, col: number) => void): void {
     this.clickHandler = handler;
   }
+
+  /**
+   * Highlight completed sequences on the board
+   * @param sequences Array of sequences to highlight
+   */
+  highlightSequences(sequences: Array<{positions: Position[]}>): void {
+    // Clear previous sequence highlights
+    const sequenceElements = this.container.querySelectorAll('.sequence-highlight');
+    sequenceElements.forEach(el => el.classList.remove('sequence-highlight'));
+
+    // Add highlight to sequence positions
+    sequences.forEach(sequence => {
+      sequence.positions.forEach(({ row, col }) => {
+        const positionElement = this.container.querySelector(
+          `[data-row="${row}"][data-col="${col}"]`
+        );
+        if (positionElement) {
+          positionElement.classList.add('sequence-highlight');
+        }
+      });
+    });
+  }
 }
